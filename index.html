@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Rakazoの対応モデル、Slack・Discord、共有チャット、Hermes Agentとの差、リリースと公開Issueを調べたレポート。">
+<title>Rakazoを調べる｜Hermes Agentとの比較</title>
+<style>
+:root{color-scheme:light;--bg:#edf4f1;--paper:#fff;--ink:#17322d;--muted:#49635b;--line:#b8cbc3;--deep:#153e36;--accent:#b9f399;--warn:#f6e7bb;--link:#155e48;--pad:clamp(1rem,4vw,3.2rem)}
+*{box-sizing:border-box}html{scroll-padding-top:1.5rem}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 'Hiragino Sans','Yu Gothic UI',Meiryo,sans-serif;overflow-wrap:anywhere}a{color:var(--link);text-underline-offset:.2em}a:focus-visible{outline:3px solid #266a9a;outline-offset:4px}h1,h2,h3,p,dl{margin:0}h1,h2,h3{line-height:1.43}h1{font-size:clamp(2rem,6vw,4.4rem);letter-spacing:-.045em;text-wrap:balance}h2{font-size:clamp(1.45rem,3.1vw,2.3rem);letter-spacing:-.025em}h3{font-size:1.05rem}p+p{margin-top:.7em}code,.numeric{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace}code{font-size:.89em;background:#ecf3ee;border-radius:4px;padding:.12em .28em}.shell{width:min(1160px,100%);margin:auto}.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.2rem 1rem;padding:.75rem var(--pad);font-size:.875rem;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}.hero{padding:clamp(2.3rem,6vw,5rem) var(--pad);display:grid;grid-template-columns:1.7fr 1fr;align-items:end;gap:2rem;background:var(--deep);color:white}.hero a{color:#d5ffbf}.hero p{max-width:46ch;margin-top:1rem;color:#e0f1e9}.hero .verdict{border-top:3px solid var(--accent);padding-top:.75rem;font-weight:700}.hero .verdict small{display:block;color:var(--accent);font-size:.85rem;margin-bottom:.35rem}.nav{display:flex;flex-wrap:wrap;gap:0 1.25rem;padding:.4rem var(--pad);background:#dbeae3;border-bottom:1px solid var(--line);font-size:.88rem;font-weight:700}.nav a{display:flex;align-items:center;min-height:44px}.layout{padding:var(--pad);background:var(--paper)}section{display:grid;grid-template-columns:minmax(10rem,1fr) minmax(0,2.45fr);gap:1.4rem 2.25rem;padding:2rem 0;border-top:1px solid var(--line)}section:first-child{border:0;padding-top:.45rem}.heading .kicker{display:block;color:var(--muted);font-size:.8rem;letter-spacing:.08em;font-weight:700;margin-bottom:.35rem}.body{min-width:0}.lead{font-size:1.12rem;font-weight:700;margin-bottom:.75rem}.rows{margin:.8rem 0}.rows>div{display:grid;grid-template-columns:minmax(7rem,1fr) minmax(0,2.45fr);gap:.2rem 1rem;border-top:1px solid var(--line);padding:.63rem 0}.rows>div:last-child{border-bottom:1px solid var(--line)}dt{font-weight:750}dd{margin:0}.note{background:#edf6ef;padding:.75rem .95rem;margin-top:1rem;font-size:.93rem}.warn{background:var(--warn)}.cite{font-size:.78em;white-space:nowrap;margin-left:.22em;font-weight:650}.ribbon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border:1px solid var(--line);background:var(--line);margin:.8rem 0}.ribbon div{background:#edf6ef;padding:.65rem .8rem}.ribbon span{display:block;font-size:.8rem;color:var(--muted)}.ribbon strong{display:block;font-size:1.07rem}.issues{margin:.6rem 0 0;padding-left:1.4rem}.issues li+li{margin-top:.35rem}.conclusion{background:#dbeae3;padding:1.45rem var(--pad)}.conclusion p{margin-top:.45rem}.sources{padding:1.4rem var(--pad) 2.25rem;font-size:.92rem}.sources ul{padding-left:0;list-style:none;columns:2;column-gap:2rem}.sources li{break-inside:avoid;padding:.22rem 0}.sources li:target{background:var(--accent)}.footer-note{color:var(--muted);font-size:.85rem;margin-top:.8rem}.skip{position:absolute;left:.6rem;top:.5rem;background:white;padding:.4rem .7rem;transform:translateY(-200%);z-index:2}.skip:focus{transform:none}
+@media(max-width:680px){.hero,section{grid-template-columns:1fr}.hero{align-items:start;gap:1.35rem}section{gap:.7rem;padding:1.65rem 0}.rows>div{grid-template-columns:minmax(0,1fr)}.sources ul{columns:1}.ribbon{grid-template-columns:1fr}.ribbon div{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .8rem}.top{font-size:.82rem}}
+@media print{body{background:#fff;font-size:11pt}.nav,.skip{display:none}.hero{background:#fff;color:#142e27;padding:1rem 0}.hero p,.hero .verdict small,.hero a{color:#142e27}.shell{width:100%}.layout,.sources,.conclusion{padding-left:0;padding-right:0}.ribbon div,.rows>div,.issues li{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<div class="shell">
+<header>
+<div class="top"><span>オープンソース・エージェント調査</span><time datetime="2026-12-03">2026年12月3日（JST）</time></div>
+<div class="hero"><div><h1>Rakazoを調べる</h1><p>共有チャット、専用アプリ、ボットが操作する作業用PCを備えたセルフホスト対応のAIエージェント。Hermes Agentと比べると、特に「どこで、誰と使うか」が違います。<a class="cite" href="#src-13" aria-label="出典 13">[13]</a></p></div><div class="verdict"><small>結論</small>Discordが主な入口なら Hermes Agent。専用アプリで人とAIが一緒に作業するなら Rakazo。<a class="cite" href="#src-9" aria-label="出典 9">[9]</a><a class="cite" href="#src-16" aria-label="出典 16">[16]</a><a class="cite" href="#src-17" aria-label="出典 17">[17]</a></div></div>
+<nav class="nav" aria-label="目次"><a href="#models">モデル</a><a href="#clients">Slack・Discord・アプリ</a><a href="#sessions">共有セッション</a><a href="#hermes">Hermesとの違い</a><a href="#releases">リリース・不具合</a><a href="#sources">出典</a></nav>
+</header>
+<main id="main" class="layout">
+<section id="models" aria-labelledby="models-h"><div class="heading"><span class="kicker">質問 01</span><h2 id="models-h">モデルは自由？</h2></div><div class="body">
+<p class="lead">選べます。APIキー・対応する定額プラン・自前の推論サーバーの3ルート。<a class="cite" href="#src-14" aria-label="出典 14">[14]</a><a class="cite" href="#src-15" aria-label="出典 15">[15]</a></p>
+<dl class="rows">
+<div><dt>APIキー</dt><dd>OpenAI、Anthropic、Google、OpenRouterなど。API経由は、通常のチャットアプリの定額料金とは別です。<a class="cite" href="#src-14" aria-label="出典 14">[14]</a><a class="cite" href="#src-15" aria-label="出典 15">[15]</a></dd></div>
+<div><dt>サブスク</dt><dd>Rakazoの文書では、対象プランの <strong>ChatGPTログインでCodex枠</strong>、また <strong>Claude Pro / Maxのログイン</strong>に対応。使えるモデルは接続先とプランの条件次第です。<a class="cite" href="#src-15" aria-label="出典 15">[15]</a></dd></div>
+<div><dt>自前の推論</dt><dd>Ollama、vLLMなどを互換APIのURLで接続。Chat Completions、Responses、Anthropic Messagesを選択できます。<a class="cite" href="#src-14" aria-label="出典 14">[14]</a></dd></div>
+<div><dt>切り替え</dt><dd>既定モデルに加え、ボット別・定期処理別の指定や、失敗時に使う予備モデルの順序設定ができます。<a class="cite" href="#src-14" aria-label="出典 14">[14]</a></dd></div>
+</dl><p class="note">接続できる＝全機能が動く、ではありません。画面を見て操作させるなら画像入力対応、エージェントとして使うならツール呼び出しを試してください。<a class="cite" href="#src-14" aria-label="出典 14">[14]</a><a class="cite" href="#src-48" aria-label="出典 48">[48]</a></p>
+</div></section>
+<section id="clients" aria-labelledby="clients-h"><div class="heading"><span class="kicker">質問 02</span><h2 id="clients-h">どこから使える？</h2></div><div class="body">
+<dl class="rows">
+<div><dt>Slack：対応</dt><dd>DMは個別リンク、チャンネルはワークスペースにアプリを導入。ルームごとにメンションのみ／全発言を監視などを設定できます。セルフホストのワークスペース連携はSlack OAuthと公開HTTPSのEvents APIを使い、Socket Modeは使いません。Slackを外部ツールとして接続する機能とは別です。<a class="cite" href="#src-16" aria-label="出典 16">[16]</a><a class="cite" href="#src-19" aria-label="出典 19">[19]</a></dd></div>
+<div><dt>Discord：標準未対応</dt><dd>公式の対応一覧とアダプター実装にDiscordはありません。READMEのDiscordリンクはコミュニティへの招待で、ボット連携ではありません。Hermes AgentはDiscordを標準サポート。<a class="cite" href="#src-13" aria-label="出典 13">[13]</a><a class="cite" href="#src-16" aria-label="出典 16">[16]</a><a class="cite" href="#src-40" aria-label="出典 40">[40]</a><a class="cite" href="#src-9" aria-label="出典 9">[9]</a></dd></div>
+<div><dt>専用アプリ：あり</dt><dd>Web、macOS／Windows／Linux、iOS／Android。デスクトップはクラウド、自分の端末、既存の共有サーバーを選べます。別系統の <strong>Rakazo Exact</strong> はアルファ版で、通常クライアントとは別です。<a class="cite" href="#src-13" aria-label="出典 13">[13]</a><a class="cite" href="#src-22" aria-label="出典 22">[22]</a><a class="cite" href="#src-27" aria-label="出典 27">[27]</a><a class="cite" href="#src-50" aria-label="出典 50">[50]</a></dd></div>
+<div><dt>CLI：あり<br>TUI：確認できず</dt><dd><code>@rakazo/cli</code> で <code>rakazo chat</code>、タスク委任、JSON出力が可能（Node.js 24以上、npm確認時 <code>0.1.2</code>）。Hermesのような履歴・入力欄を備えた常駐型ターミナル画面は、現行公開版で確認できませんでした。<a class="cite" href="#src-20" aria-label="出典 20">[20]</a><a class="cite" href="#src-38" aria-label="出典 38">[38]</a><a class="cite" href="#src-42" aria-label="出典 42">[42]</a></dd></div>
+</dl></div></section>
+<section id="sessions" aria-labelledby="sessions-h"><div class="heading"><span class="kicker">質問 03</span><h2 id="sessions-h">人が同じ会話に参加できる？</h2></div><div class="body">
+<p class="lead">はい。Rakazoアプリ内なら、共有Spaceに相手を招待すれば、同じチャットの履歴を見て、各自からボットに話しかけられます。<a class="cite" href="#src-17" aria-label="出典 17">[17]</a></p>
+<dl class="rows">
+<div><dt>人＋人＋AI</dt><dd>例：Aさんが共有Spaceで調査を頼み、Bさんが同じ会話で条件を追加。ボットやチャットは共有されますが、ボットが外部サービスにアクセスするときは発言者の接続アカウントを使います。<a class="cite" href="#src-17" aria-label="出典 17">[17]</a></dd></div>
+<div><dt>人＋複数のAI</dt><dd>Group chatには2〜10体のボットを追加でき、宛先を <code>@名前</code> で選べます。会話は共通でも、各ボットのメモリ・指示・専用PCは別です。<a class="cite" href="#src-18" aria-label="出典 18">[18]</a></dd></div>
+<div><dt>Slackで複数人</dt><dd>同じチャンネル／スレッドで複数人がボットに話しかけられます。ただし、Rakazoアプリ内の共有Spaceと同じ操作や承認ができるわけではありません。<a class="cite" href="#src-16" aria-label="出典 16">[16]</a><a class="cite" href="#src-21" aria-label="出典 21">[21]</a><a class="cite" href="#src-32" aria-label="出典 32">[32]</a><a class="cite" href="#src-53" aria-label="出典 53">[53]</a></dd></div>
+<div><dt>Hermesの共有</dt><dd>Discordなどは既定でユーザーごとに履歴を分離。管理者が <code>group_sessions_per_user: false</code> にすると、グループ内で会話履歴を共有できます。<a class="cite" href="#src-9" aria-label="出典 9">[9]</a><a class="cite" href="#src-10" aria-label="出典 10">[10]</a></dd></div>
+</dl><p class="note warn"><strong>共有範囲に注意：</strong>Rakazoの招待はチャット1件ではなくSpace単位。共有のTeam Computerのブラウザーでサイトにログインすると、そのログイン状態も他のメンバーと共有されます。試すなら専用Spaceを作るのがおすすめです。<a class="cite" href="#src-17" aria-label="出典 17">[17]</a></p>
+</div></section>
+<section id="hermes" aria-labelledby="hermes-h"><div class="heading"><span class="kicker">質問 04</span><h2 id="hermes-h">Hermesにあって、Rakazoにないもの</h2></div><div class="body">
+<p class="lead">差が大きいのは、チャットの入口と開発・運用の機能です。下記の未確認は「標準の同等機能を確認できなかった」の意味です。</p>
+<dl class="rows">
+<div><dt>メッセージング</dt><dd>HermesにはDiscord、Signal、Matrix、LINEなどのGatewayがあり、Rakazoの標準一覧にはありません。SlackやTelegramなどは両方にあります。<a class="cite" href="#src-16" aria-label="出典 16">[16]</a><a class="cite" href="#src-40" aria-label="出典 40">[40]</a><a class="cite" href="#src-46" aria-label="出典 46">[46]</a></dd></div>
+<div><dt>端末・IDE</dt><dd>Hermesは <code>hermes --tui</code> と、ZedなどのIDEからHermesを操作する <code>hermes acp</code> を提供。RakazoのCLIはサーバーに依頼するクライアント。セルフホストがOpenCode等を動かす際のACP利用は逆向きで、Rakazo自体をIDEにつなぐ公式ACPサーバーは確認できません。<a class="cite" href="#src-20" aria-label="出典 20">[20]</a><a class="cite" href="#src-42" aria-label="出典 42">[42]</a><a class="cite" href="#src-45" aria-label="出典 45">[45]</a><a class="cite" href="#src-48" aria-label="出典 48">[48]</a></dd></div>
+<div><dt>スキルの保守</dt><dd>Hermesの <strong>Curator</strong> は、使われなくなったエージェント作成スキルの追跡・アーカイブなどを行います。Rakazoにもスキルの作成や共有はありますが、この保守機能の同等品は確認できません。<a class="cite" href="#src-44" aria-label="出典 44">[44]</a><a class="cite" href="#src-49" aria-label="出典 49">[49]</a></dd></div>
+<div><dt>複数エージェント運用</dt><dd>両方に、担当AIへ仕事を渡すボードがあります。Hermesは依存関係が解消されたらワーカーを起動する仕組みまで文書化。Rakazoの <strong>Ticket Board</strong> はLabs機能で、チケットをボットに割り当てて開始できますが、同等の依存関係管理は確認できません。<a class="cite" href="#src-23" aria-label="出典 23">[23]</a><a class="cite" href="#src-43" aria-label="出典 43">[43]</a></dd></div>
+</dl><p class="note"><strong>Rakazoを選ぶ理由：</strong>共有Space、ボットの画面を見て人が操作を引き継ぐ機能、チャットから作る共有用のダッシュボード／文書（Pages）が一つのアプリにまとまっています。定期実行、メモリ、MCP、サブエージェントは「Hermesだけの機能」ではありません。<a class="cite" href="#src-13" aria-label="出典 13">[13]</a><a class="cite" href="#src-17" aria-label="出典 17">[17]</a><a class="cite" href="#src-24" aria-label="出典 24">[24]</a><a class="cite" href="#src-25" aria-label="出典 25">[25]</a><a class="cite" href="#src-26" aria-label="出典 26">[26]</a></p>
+</div></section>
+<section id="releases" aria-labelledby="releases-h"><div class="heading"><span class="kicker">質問 05</span><h2 id="releases-h">いつ公開？<br>正式版・不具合は？</h2></div><div class="body">
+<div class="ribbon" aria-label="リリース年表"><div><span>2026年8月14日（JST）</span><strong>v0.1.0-beta <a class="cite" href="#src-29" aria-label="出典 29">[29]</a></strong></div><div><span>2026年9月3日（JST）</span><strong>v0.1.0 <a class="cite" href="#src-30" aria-label="出典 30">[30]</a></strong></div><div><span>2026年12月3日（JST）</span><strong>v0.18.0 <a class="cite" href="#src-31" aria-label="出典 31">[31]</a></strong></div></div>
+<p>リポジトリ作成は<strong>2026年8月13日</strong>。確認できた最初の公開GitHub Releaseは翌日（JST）のベータ、最初の非プレリリースは9月3日。調査時の最新は <strong>v0.18.0</strong> で、GitHub上では非プレリリース、配布手順では安定版系列です。ただし <strong>1.0は未到達</strong>。安定版として配布されていることと、機能や運用が十分に成熟していることは別です。<a class="cite" href="#src-41" aria-label="出典 41">[41]</a><a class="cite" href="#src-2" aria-label="出典 2">[2]</a><a class="cite" href="#src-13" aria-label="出典 13">[13]</a><a class="cite" href="#src-54" aria-label="出典 54">[54]</a><a class="cite" href="#src-51" aria-label="出典 51">[51]</a></p>
+<p class="lead" style="margin-top:1.2rem">公開Issueは未解決226件。うち <code>bug</code> ラベル付きは28件。<a class="cite" href="#src-3" aria-label="出典 3">[3]</a><a class="cite" href="#src-37" aria-label="出典 37">[37]</a></p>
+<p>終了済みの <code>bug</code> は539件。PRを除いたGitHub検索の集計です。未ラベルの不具合や、修正以外の理由で閉じた報告もあり、件数だけでは発生率や他製品との品質差は分かりません。最近の報告でも、次のように作業を止めるものがあります。<a class="cite" href="#src-3" aria-label="出典 3">[3]</a><a class="cite" href="#src-37" aria-label="出典 37">[37]</a><a class="cite" href="#src-55" aria-label="出典 55">[55]</a></p>
+<ul class="issues">
+<li><strong>Slack承認：</strong>ワークスペース内の承認待ちに対応できない報告。Pagesへのリンクは修正済み、承認部分は未解決。個人DMの承認リンクとは別です。<a class="cite" href="#src-32" aria-label="出典 32">[32]</a><a class="cite" href="#src-39" aria-label="出典 39">[39]</a></li>
+<li><strong>ローカルモデル：</strong>セルフホストでllama.cppへの送信が止まり、コンテナ再起動が必要になった報告。<a class="cite" href="#src-33" aria-label="出典 33">[33]</a></li>
+<li><strong>添付画像：</strong>モデル側が画像を拒否すると、その後も同じスレッドで失敗し続ける報告。<a class="cite" href="#src-34" aria-label="出典 34">[34]</a></li>
+<li><strong>共有PC・定期実行：</strong>ワーカー停止後に共有PCが約3時間使えなかった報告と、MCPの出力が途中で切られて定期処理が止まった報告。<a class="cite" href="#src-35" aria-label="出典 35">[35]</a><a class="cite" href="#src-36" aria-label="出典 36">[36]</a></li>
+</ul>
+<p class="footer-note">公式ドキュメント、<code>main</code> のコミット <code>70459759</code>、Releases、公開Issue本文・コメントを確認。Issueは投稿者の報告で、Rakazo本体の実機再現や負荷試験は行っていません。<a class="cite" href="#src-1" aria-label="出典 1">[1]</a><a class="cite" href="#src-2" aria-label="出典 2">[2]</a><a class="cite" href="#src-3" aria-label="出典 3">[3]</a></p>
+</div></section>
+</main>
+<aside class="conclusion" aria-labelledby="takeaway"><h2 id="takeaway">導入するなら</h2><p><strong>Discordを使う現行運用はHermesのまま。</strong> Rakazoは新しい共有Spaceで並行試用し、まず2人で同じチャットに投稿する、持ち込みモデルで作業する、承認が必要な処理を回す、の3点を確認。Slack必須なら、DMとチャンネルの承認を分けて試すのが安全です。<a class="cite" href="#src-9" aria-label="出典 9">[9]</a><a class="cite" href="#src-17" aria-label="出典 17">[17]</a><a class="cite" href="#src-32" aria-label="出典 32">[32]</a></p></aside>
+<footer id="sources" class="sources"><h2>出典</h2><p>番号を押すと該当資料に移動できます。GitHubのコードと文書へのリンクは確認時のコミットに固定しています。</p>
+<ul>
+<li id="src-1"><a href="https://github.com/elie222/rakazo">[1] Rakazo GitHub</a></li>
+<li id="src-2"><a href="https://github.com/elie222/rakazo/releases">[2] Rakazo Releases</a></li>
+<li id="src-3"><a href="https://github.com/elie222/rakazo/issues">[3] 公開Issue一覧</a></li>
+<li id="src-9"><a href="https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord">[9] Hermes：Discord</a></li>
+<li id="src-10"><a href="https://hermes-agent.nousresearch.com/docs/user-guide/sessions">[10] Hermes：共有セッション</a></li>
+<li id="src-13"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/README.md">[13] Rakazo README</a></li>
+<li id="src-14"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/docs/models.md">[14] モデルとフォールバック</a></li>
+<li id="src-15"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/docs/model-subscriptions.md">[15] サブスクリプション対応</a></li>
+<li id="src-16"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/docs/messaging-apps.md">[16] チャットアプリ対応表</a></li>
+<li id="src-17"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/docs/spaces.md">[17] Spaceとメンバー権限</a></li>
+<li id="src-18"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/docs/groups.md">[18] ボットのグループチャット</a></li>
+<li id="src-19"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/docs/self-host-integrations.md">[19] セルフホストのSlack設定</a></li>
+<li id="src-20"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/apps/cli/README.md">[20] Rakazo CLIの仕様</a></li>
+<li id="src-21"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/packages/adapters/src/providers/messaging/slack/slack-messaging.ts">[21] Slackアダプター実装</a></li>
+<li id="src-22"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/docs/desktop-app.md">[22] デスクトップアプリ</a></li>
+<li id="src-23"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/docs/board.md">[23] Ticket Board（Labs）</a></li>
+<li id="src-24"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/docs/computer.md">[24] ボット用PCと人の操作引き継ぎ</a></li>
+<li id="src-25"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/docs/pages.md">[25] 共有用のPages</a></li>
+<li id="src-26"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/docs/routines.md">[26] 定期実行とトリガー</a></li>
+<li id="src-27"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/apps/exact/README.md">[27] Exactクライアント</a></li>
+<li id="src-29"><a href="https://github.com/elie222/rakazo/releases/tag/v0.1.0-beta">[29] 最初のベータ版</a></li>
+<li id="src-30"><a href="https://github.com/elie222/rakazo/releases/tag/v0.1.0">[30] 最初の非プレリリース</a></li>
+<li id="src-31"><a href="https://github.com/elie222/rakazo/releases/tag/v0.18.0">[31] v0.18.0 リリースノート</a></li>
+<li id="src-32"><a href="https://github.com/elie222/rakazo/issues/6834">[32] Issue #6834：Slack承認</a></li>
+<li id="src-33"><a href="https://github.com/elie222/rakazo/issues/7058">[33] Issue #7058：llama.cpp接続</a></li>
+<li id="src-34"><a href="https://github.com/elie222/rakazo/issues/7440">[34] Issue #7440：画像添付</a></li>
+<li id="src-35"><a href="https://github.com/elie222/rakazo/issues/7416">[35] Issue #7416：共有PC</a></li>
+<li id="src-36"><a href="https://github.com/elie222/rakazo/issues/7454">[36] Issue #7454：定期処理とMCP</a></li>
+<li id="src-37"><a href="https://github.com/elie222/rakazo/issues?q=is%3Aissue%20is%3Aopen%20label%3Abug">[37] 未解決のbugラベル検索</a></li>
+<li id="src-38"><a href="https://www.npmjs.com/package/@rakazo/cli">[38] npm：@rakazo/cli</a></li>
+<li id="src-39"><a href="https://github.com/elie222/rakazo/pull/7221">[39] PR #7221：チャットアプリにPagesリンク</a></li>
+<li id="src-40"><a href="https://github.com/elie222/rakazo/tree/70459759bdf4d4584d3084d72b68929131bb2760/packages/adapters/src/providers/messaging">[40] メッセージングのアダプター一覧</a></li>
+<li id="src-41"><a href="https://api.github.com/repos/elie222/rakazo">[41] GitHub REST：リポジトリ情報</a></li>
+<li id="src-42"><a href="https://hermes-agent.nousresearch.com/docs/user-guide/tui">[42] Hermes：TUI</a></li>
+<li id="src-43"><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban">[43] Hermes：依存関係付きKanban</a></li>
+<li id="src-44"><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/curator">[44] Hermes：Skill Curator</a></li>
+<li id="src-45"><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/acp">[45] Hermes：ACPサーバー</a></li>
+<li id="src-46"><a href="https://hermes-agent.nousresearch.com/docs/user-guide/messaging">[46] Hermes：Messaging Gateway</a></li>
+<li id="src-48"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/docs/self-host-models.md">[48] セルフホストのモデル接続</a></li>
+<li id="src-49"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/docs/skills.md">[49] Rakazo Skills</a></li>
+<li id="src-50"><a href="https://github.com/elie222/rakazo/releases/tag/exact-v0.1.0-alpha.4">[50] Exactのアルファリリース</a></li>
+<li id="src-51"><a href="https://github.com/elie222/rakazo/tags">[51] Gitタグ一覧</a></li>
+<li id="src-53"><a href="https://github.com/elie222/rakazo/blob/70459759bdf4d4584d3084d72b68929131bb2760/apps/api/src/messaging/team-chat-bridge.ts">[53] Slackのスレッド処理</a></li>
+<li id="src-54"><a href="https://github.com/elie222/rakazo/releases/latest">[54] GitHubの最新リリース</a></li>
+<li id="src-55"><a href="https://github.com/elie222/rakazo/issues?q=is%3Aissue%20is%3Aclosed%20label%3Abug">[55] 終了済みのbugラベル検索</a></li>
+</ul>
+</footer>
+</div>
+</body>
+</html>
